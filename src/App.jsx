@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CAPTION_PRESETS,
   FILTERS,
   FRAME_THEMES,
   LAYOUTS,
@@ -333,7 +334,7 @@ export default function App() {
             />
           </div>
 
-          <div className="section-label">Filter Kamera</div>
+          <div className="section-label">✨ Filter Kamera</div>
           <div className="chip-grid">
             {FILTERS.map((f) => (
               <button
@@ -347,7 +348,7 @@ export default function App() {
             ))}
           </div>
 
-          <div className="section-label">Slot Foto ({photos.length}/{maxSlots})</div>
+          <div className="section-label">📸 Slot Foto ({Math.min(photos.length, maxSlots)}/{maxSlots})</div>
           <div className="slots-row">
             {Array.from({ length: maxSlots }, (_, idx) => (
               <div key={idx} className={`slot-thumb ${photos[idx] ? 'filled' : ''}`}>
@@ -377,7 +378,7 @@ export default function App() {
 
         {/* Right: Strip Customizer & Download */}
         <aside className="card">
-          <div className="section-label" style={{ marginTop: 0 }}>Layout Strip</div>
+          <div className="section-label" style={{ marginTop: 0 }}>🎀 Layout Strip</div>
           <div className="chip-grid">
             {LAYOUTS.map((l) => (
               <button
@@ -391,7 +392,7 @@ export default function App() {
             ))}
           </div>
 
-          <div className="section-label">Tema Frame Lucu</div>
+          <div className="section-label">🎨 Tema Frame Lucu</div>
           <div className="theme-swatches">
             {FRAME_THEMES.map((t) => (
               <button
@@ -400,13 +401,19 @@ export default function App() {
                 className={`theme-swatch ${themeId === t.id ? 'active' : ''}`}
                 onClick={() => setThemeId(t.id)}
               >
-                <span className="swatch-dot" style={{ background: t.bg, borderColor: t.border }} />
+                <span
+                  className="swatch-dot"
+                  style={{
+                    background: t.bg2 ? `linear-gradient(135deg, ${t.bg}, ${t.bg2})` : t.bg,
+                    borderColor: t.border,
+                  }}
+                />
                 <span>{t.name}</span>
               </button>
             ))}
           </div>
 
-          <div className="section-label">Stiker Lucu</div>
+          <div className="section-label">🧸 Stiker Lucu</div>
           <div className="chip-grid">
             {STICKER_PACKS.map((s) => (
               <button
@@ -420,7 +427,7 @@ export default function App() {
             ))}
           </div>
 
-          <div className="section-label">Teks Bawah &amp; Tanggal</div>
+          <div className="section-label">💬 Teks Bawah &amp; Tanggal</div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <input
               type="text"
@@ -438,6 +445,19 @@ export default function App() {
             >
               Tanggal
             </button>
+          </div>
+
+          <div className="chip-grid" style={{ marginTop: '10px' }}>
+            {CAPTION_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={`chip chip-mini ${caption === preset ? 'active' : ''}`}
+                onClick={() => setCaption(preset)}
+              >
+                {preset}
+              </button>
+            ))}
           </div>
 
           <div className="strip-preview-box">

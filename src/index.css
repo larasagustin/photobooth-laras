@@ -278,6 +278,16 @@ body {
   transition: all 0.18s ease;
 }
 
+.chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.chip-mini {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+}
+
 .chip.active {
   background: var(--accent);
   border-color: var(--accent);
@@ -351,6 +361,12 @@ body {
   font-weight: 700;
   color: var(--text);
   cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-swatch:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .theme-swatch.active {
