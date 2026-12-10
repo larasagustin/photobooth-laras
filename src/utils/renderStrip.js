@@ -185,9 +185,10 @@ export async function renderPhotoStrip({
   const stickerPack = STICKER_PACKS.find((s) => s.id === stickerPackId) || STICKER_PACKS[0];
   const layout = LAYOUTS.find((l) => l.id === layoutId) || LAYOUTS[0];
 
-  const isGrid = layout.id === '2x2';
+  const isGrid = layout.id === '2x2' || layout.id === '2x3';
   const isPolaroid = layout.id === '1-cut';
   const count = layout.count;
+  const rows = isGrid ? Math.ceil(count / 2) : count;
 
   const pad = isPolaroid ? 48 : 40;
   const gap = 24;
@@ -197,14 +198,17 @@ export async function renderPhotoStrip({
   const photoH = isGrid ? 330 : isPolaroid ? 560 : 390;
 
   const canvasW = isGrid ? pad * 2 + photoW * 2 + gap : pad * 2 + photoW;
-  const canvasH = isGrid
-    ? pad * 2 + photoH * 2 + gap + footerH
-    : pad * 2 + photoH * count + gap * (count - 1) + footerH;
+  const canvasH = pad * 2 + photoH * rows + gap * (rows - 1) + footerH;
 
+  // Render at 1.5x scale so exported PNG strips stay razor-sharp on retina screens
+  const exportScale = 1.5;
   const canvas = document.createElement('canvas');
-  canvas.width = canvasW;
-  canvas.height = canvasH;
+  canvas.width = Math.round(canvasW * exportScale);
+  canvas.height = Math.round(canvasH * exportScale);
   const ctx = canvas.getContext('2d');
+  ctx.scale(exportScale, exportScale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   // Background fill (solid or soft gradient)
   if (theme.bg2) {

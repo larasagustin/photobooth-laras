@@ -124,52 +124,65 @@ export const FRAME_THEMES = [
     dotColor: 'rgba(244, 114, 182, 0.35)',
     borderStyle: 'solid',
   },
+  {
+    id: 'taro-boba',
+    name: 'Taro Milk 🧋',
+    bg: '#F3E8FF',
+    bg2: '#FCE7F3',
+    border: '#A855F7',
+    text: '#581C87',
+    accent: '#9333EA',
+    pattern: 'boba',
+    dotColor: 'rgba(147, 51, 234, 0.16)',
+    borderStyle: 'dashed',
+  },
 ];
 
 export const FILTERS = [
-  { id: 'none', name: 'Natural ✨', css: 'none' },
+  { id: 'none', name: 'Natural HD ✨', css: 'contrast(1.03) saturate(1.04)' },
   {
     id: 'soft-glow',
     name: 'Soft Peach 🍑',
-    css: 'brightness(1.08) contrast(0.95) saturate(1.14)',
+    css: 'brightness(1.06) contrast(1.02) saturate(1.14)',
   },
   {
     id: 'baby-pink',
     name: 'Baby Pink 🌸',
-    css: 'brightness(1.1) contrast(0.94) saturate(1.18) hue-rotate(-6deg)',
+    css: 'brightness(1.07) contrast(1.01) saturate(1.16) hue-rotate(-5deg)',
   },
   {
     id: 'film-warm',
     name: 'Creamy Film 🎞️',
-    css: 'sepia(0.18) saturate(1.22) brightness(1.04) contrast(1.05)',
+    css: 'sepia(0.14) saturate(1.2) brightness(1.04) contrast(1.07)',
   },
   {
     id: 'dreamy-cloud',
     name: 'Dreamy Cloud ☁️',
-    css: 'brightness(1.12) contrast(0.88) saturate(1.06)',
+    css: 'brightness(1.09) contrast(0.98) saturate(1.08)',
   },
   {
     id: 'pastel-cool',
     name: 'Matcha Fresh 🍵',
-    css: 'hue-rotate(12deg) saturate(1.12) brightness(1.06)',
+    css: 'hue-rotate(10deg) saturate(1.12) brightness(1.05) contrast(1.03)',
   },
   {
     id: 'vintage',
     name: 'Retro 90s 📻',
-    css: 'sepia(0.36) contrast(1.08) brightness(0.98)',
+    css: 'sepia(0.32) contrast(1.1) brightness(0.99)',
   },
   {
     id: 'bw-classic',
     name: 'B&W Aesthetic 🖤',
-    css: 'grayscale(1) contrast(1.18) brightness(1.04)',
+    css: 'grayscale(1) contrast(1.2) brightness(1.04)',
   },
 ];
 
 export const LAYOUTS = [
   { id: '4-cut', name: '4-Cut Strip 🎞️', count: 4 },
   { id: '3-cut', name: '3-Cut Strip ✨', count: 3 },
-  { id: '2x2', name: '2×2 Cute Grid 🧸', count: 4 },
-  { id: '2-cut', name: '2-Cut Bestie 💕', count: 2 },
+  { id: '2x2', name: '2×2 Grid 🧸', count: 4 },
+  { id: '2x3', name: '2×3 Grid 💕', count: 6 },
+  { id: '2-cut', name: '2-Cut Bestie 🎀', count: 2 },
   { id: '1-cut', name: '1-Cut Polaroid 📸', count: 1 },
 ];
 
@@ -183,6 +196,7 @@ export const STICKER_PACKS = [
   { id: 'matcha-frog', name: 'Frog & Tea 🐸', emojis: ['🐸', '🍵', '🍀', '🌼', '💚'] },
   { id: 'y2k', name: 'Y2K Princess 🦋', emojis: ['🦋', '💿', '🎧', '⭐', '⚡'] },
   { id: 'ocean', name: 'Ocean Pearl 🐚', emojis: ['🐚', '🫧', '🐬', '🌊', '🩵'] },
+  { id: 'letter', name: 'Love Letter 💌', emojis: ['💌', '🌹', '🤍', '💋', '✨'] },
 ];
 
 export const CAPTION_PRESETS = [
@@ -193,4 +207,5 @@ export const CAPTION_PRESETS = [
   'Me & You 💕',
   'Happy Day 🧸',
   'Pretty Club 🩷',
+  'Sweet Memories 🎞️',
 ];
