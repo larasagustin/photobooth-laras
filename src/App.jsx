@@ -3,6 +3,7 @@ import {
   Camera,
   Download,
   FlipHorizontal,
+  Grid3x3,
   ImagePlus,
   Mail,
   RotateCcw,
@@ -27,10 +28,10 @@ import { renderPhotoStrip } from './utils/renderStrip';
 import { playBeep, playShutter } from './utils/sound';
 
 const CUSTOMIZER_TABS = [
-  { id: 'layout', label: '🎀 Layout' },
-  { id: 'frame', label: '🎨 Frame' },
-  { id: 'sticker', label: '🧸 Stiker' },
-  { id: 'text', label: '💬 Teks' },
+  { id: 'layout', label: 'Layout' },
+  { id: 'frame', label: 'Frame' },
+  { id: 'sticker', label: 'Accents' },
+  { id: 'text', label: 'Caption' },
 ];
 
 function dataUrlToBlob(dataUrl) {
@@ -86,14 +87,15 @@ export default function App() {
   const [cameraError, setCameraError] = useState('');
   const [facingMode, setFacingMode] = useState('user');
   const [mirrored, setMirrored] = useState(true);
+  const [showGrid, setShowGrid] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [timerSec, setTimerSec] = useState(3);
 
   const [layoutId, setLayoutId] = useState('4-cut');
-  const [themeId, setThemeId] = useState('pastel-pink');
-  const [filterId, setFilterId] = useState('soft-glow');
-  const [stickerPackId, setStickerPackId] = useState('love');
-  const [caption, setCaption] = useState('LarasSnap ♡');
+  const [themeId, setThemeId] = useState('classic-ivory');
+  const [filterId, setFilterId] = useState('seoul-glow');
+  const [stickerPackId, setStickerPackId] = useState('sparkle');
+  const [caption, setCaption] = useState('LarasSnap Studio');
   const [showDate, setShowDate] = useState(true);
 
   const [photos, setPhotos] = useState([]);
@@ -146,7 +148,7 @@ export default function App() {
       if (!navigator.mediaDevices?.getUserMedia) {
         setCameraReady(false);
         setCameraError(
-          'Kamera live tidak didukung di browser ini (biasanya karena dibuka dari WhatsApp/IG). Buka lewat Safari/Chrome atau pakai tombol Kamera HP / Upload!'
+          'Live camera is unavailable in this in-app browser. Open in Safari/Chrome or use Phone Camera / Upload below.'
         );
         return;
       }
@@ -187,13 +189,13 @@ export default function App() {
         setCameraReady(false);
         if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
           setCameraError(
-            'Izin kamera diblokir. Jika membuka link dari WhatsApp/IG, ketuk ikon Safari/Chrome di pojok bawah lalu pilih Buka di Browser — atau pakai Kamera HP di bawah!'
+            'Camera permission was denied. If opened from WhatsApp/IG, choose Open in Safari/Chrome — or use Phone Camera below.'
           );
         } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
-          setCameraError('Kamera tidak ditemukan. Kamu tetap bisa pakai Kamera HP atau Upload Foto!');
+          setCameraError('No camera detected. You can use Phone Camera or Upload Photos.');
         } else {
           setCameraError(
-            'Kamera belum aktif. Tap Aktifkan Kamera, buka via Safari/Chrome, atau gunakan Kamera HP di bawah!'
+            'Camera is inactive. Tap Enable Camera, open in Safari/Chrome, or use Phone Camera below.'
           );
         }
       }
@@ -201,7 +203,6 @@ export default function App() {
     [attachStreamToVideo, facingMode, stopCameraStream]
   );
 
-  // Ensure video element always gets the active stream right after mounting
   useEffect(() => {
     if (!showWelcome && cameraReady) {
       attachStreamToVideo();
@@ -214,7 +215,6 @@ export default function App() {
     };
   }, [stopCameraStream]);
 
-  // Regenerate live preview strip whenever photos or styling change
   useEffect(() => {
     let active = true;
     renderPhotoStrip({
@@ -350,7 +350,7 @@ export default function App() {
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
       setSaveTip(
-        'Strip diunduh! Di iPhone cek app Files (Unduhan), atau gunakan "Simpan ke Galeri" / tekan tahan gambar di atas.'
+        'Saved to Downloads / Files. On iPhone, tap "Save to Photos" or hold the preview image above.'
       );
     } catch {
       window.open(stripUrl, '_blank');
@@ -368,9 +368,9 @@ export default function App() {
       const file = new File([blob], `LarasSnap_${layoutId}.png`, { type: 'image/png' });
       await navigator.share({
         files: [file],
-        title: 'LarasSnap Photobooth ✨',
+        title: 'LarasSnap Studio',
       });
-      setSaveTip('Strip siap disimpan! Pilih "Save Image" / "Simpan Gambar" untuk masuk ke Galeri ♡');
+      setSaveTip('Select "Save Image" to store this photo strip directly in your Gallery.');
     } catch (err) {
       if (err?.name !== 'AbortError') {
         handleDownload();
@@ -387,11 +387,13 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-badge">
-            <Camera size={22} />
+            <Camera size={20} />
           </div>
           <div>
-            <h1 className="brand-title">LarasSnap Photobooth ✨</h1>
-            <p className="brand-sub">Cute Korean 4-Cut &amp; Retro Photo Strip Studio</p>
+            <h1 className="brand-title">
+              LarasSnap <em>Studio</em>
+            </h1>
+            <p className="brand-sub">SELF-PORTRAIT 4-CUT &amp; FILM STRIP</p>
           </div>
         </div>
 
@@ -400,52 +402,61 @@ export default function App() {
             type="button"
             className="pill-btn"
             onClick={() => setShowWelcome(true)}
-            title="Lihat Amplop Pembuka"
+            title="Show Welcome Invitation"
           >
-            <Mail size={15} />
-            <span>Amplop</span>
+            <Mail size={14} />
+            <span>Intro</span>
           </button>
           <button
             type="button"
             className="pill-btn"
             onClick={handleToggleFacing}
-            title="Ganti Kamera Depan / Belakang"
+            title="Switch Front / Rear Camera"
           >
-            <SwitchCamera size={15} />
-            <span>{facingMode === 'user' ? 'Depan' : 'Belakang'}</span>
+            <SwitchCamera size={14} />
+            <span>{facingMode === 'user' ? 'Front' : 'Rear'}</span>
           </button>
           <button
             type="button"
-            className="pill-btn"
+            className={`pill-btn ${mirrored ? 'is-on' : ''}`}
             onClick={() => setMirrored((m) => !m)}
-            title="Mirror Kamera"
+            title="Mirror Preview"
           >
-            <FlipHorizontal size={15} />
-            <span>{mirrored ? 'Mirror' : 'Normal'}</span>
+            <FlipHorizontal size={14} />
+            <span>Mirror</span>
+          </button>
+          <button
+            type="button"
+            className={`pill-btn ${showGrid ? 'is-on' : ''}`}
+            onClick={() => setShowGrid((g) => !g)}
+            title="Rule of Thirds Grid"
+          >
+            <Grid3x3 size={14} />
+            <span>Grid</span>
           </button>
           <button
             type="button"
             className="pill-btn"
             onClick={() => setTimerSec((t) => (t === 3 ? 5 : 3))}
-            title="Durasi Hitung Mundur"
+            title="Countdown Duration"
           >
-            <Timer size={15} />
+            <Timer size={14} />
             <span>{timerSec}s</span>
           </button>
           <button
             type="button"
-            className="pill-btn"
+            className={`pill-btn ${soundOn ? 'is-on' : ''}`}
             onClick={() => setSoundOn((s) => !s)}
-            title="Suara Shutter"
+            title="Shutter Sound"
           >
-            {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
             <span>{soundOn ? 'Sound' : 'Mute'}</span>
           </button>
         </div>
       </header>
 
       <div className="studio-grid">
-        {/* Left: Live Camera & Capture Controls */}
+        {/* Left: Live Viewfinder & Film Presets */}
         <section className="card">
           <div className="camera-stage">
             <video
@@ -461,13 +472,24 @@ export default function App() {
               }}
             />
 
+            {cameraReady && (
+              <div
+                className="camera-grade-overlay"
+                style={{
+                  background: `radial-gradient(circle at center, ${activeFilter.tint || 'transparent'} 42%, rgba(12, 10, 14, ${activeFilter.vignette || 0}) 100%)`,
+                }}
+              />
+            )}
+
+            {cameraReady && showGrid && <div className="camera-grid-overlay" aria-hidden="true" />}
+
             {!cameraReady && (
               <div className="camera-placeholder">
                 <div className="camera-icon-ring">
-                  <Camera size={28} />
+                  <Camera size={26} />
                 </div>
                 <div className="camera-error-text">
-                  {cameraError || 'Menghubungkan kamera HD...'}
+                  {cameraError || 'Connecting to HD camera...'}
                 </div>
                 <div className="placeholder-actions">
                   <button
@@ -475,7 +497,7 @@ export default function App() {
                     className="btn btn-primary"
                     onClick={() => startCamera(facingMode)}
                   >
-                    Aktifkan Kamera ✨
+                    Enable Camera
                   </button>
                   <button
                     type="button"
@@ -484,7 +506,7 @@ export default function App() {
                     onClick={() => nativeCameraRef.current?.click()}
                   >
                     <Smartphone size={16} />
-                    <span>Kamera HP</span>
+                    <span>Phone Camera</span>
                   </button>
                 </div>
               </div>
@@ -492,11 +514,12 @@ export default function App() {
 
             <div className="camera-hud-top">
               <div className="pose-badge">
-                Pose {Math.min(photos.length, maxSlots)} / {maxSlots}
+                SHOT {String(Math.min(photos.length, maxSlots)).padStart(2, '0')} /{' '}
+                {String(maxSlots).padStart(2, '0')}
               </div>
               {cameraReady && (
                 <div className="hd-badge">
-                  <span className="rec-dot" /> HD LIVE
+                  <span className="rec-dot" /> {activeFilter.name.toUpperCase()}
                 </div>
               )}
             </div>
@@ -519,8 +542,10 @@ export default function App() {
               disabled={!cameraReady || isCapturing}
               onClick={handleAutoSession}
             >
-              <Sparkles size={17} />
-              <span>{isCapturing ? 'Sedang Memotret...' : `Mulai Otomatis (${maxSlots} Pose)`}</span>
+              <Sparkles size={16} />
+              <span>
+                {isCapturing ? 'Capturing Session...' : `Auto Shoot (${maxSlots} Poses)`}
+              </span>
             </button>
 
             <button
@@ -529,8 +554,8 @@ export default function App() {
               disabled={!cameraReady || isCapturing || photos.length >= maxSlots}
               onClick={handleSingleShot}
             >
-              <Camera size={17} />
-              <span>Ambil 1 Foto</span>
+              <Camera size={16} />
+              <span>Single Shot</span>
             </button>
 
             <button
@@ -539,8 +564,8 @@ export default function App() {
               disabled={isCapturing || photos.length >= maxSlots}
               onClick={() => fileInputRef.current?.click()}
             >
-              <ImagePlus size={17} />
-              <span>Upload Foto</span>
+              <ImagePlus size={16} />
+              <span>Upload Photo</span>
             </button>
 
             {!cameraReady && (
@@ -550,8 +575,8 @@ export default function App() {
                 disabled={isCapturing || photos.length >= maxSlots}
                 onClick={() => nativeCameraRef.current?.click()}
               >
-                <Smartphone size={17} />
-                <span>Foto Pakai Kamera HP</span>
+                <Smartphone size={16} />
+                <span>Capture via Phone Camera</span>
               </button>
             )}
 
@@ -562,8 +587,8 @@ export default function App() {
                 disabled={isCapturing}
                 onClick={() => setPhotos([])}
               >
-                <RotateCcw size={16} />
-                <span>Reset Semua Foto</span>
+                <RotateCcw size={15} />
+                <span>Clear All Shots</span>
               </button>
             )}
 
@@ -585,7 +610,7 @@ export default function App() {
             />
           </div>
 
-          <div className="section-label">✨ Filter Kamera</div>
+          <div className="section-label">Film &amp; Tone Presets</div>
           <div className="option-grid option-grid-4">
             {FILTERS.map((f) => (
               <button
@@ -600,7 +625,7 @@ export default function App() {
           </div>
 
           <div className="section-label">
-            📸 Slot Foto ({Math.min(photos.length, maxSlots)}/{maxSlots})
+            Captured Frames ({Math.min(photos.length, maxSlots)}/{maxSlots})
           </div>
           <div className="slots-row">
             {Array.from({ length: maxSlots }, (_, idx) => (
@@ -616,22 +641,22 @@ export default function App() {
                       type="button"
                       className="slot-remove"
                       onClick={() => removeSlot(idx)}
-                      aria-label={`Hapus pose ${idx + 1}`}
+                      aria-label={`Remove shot ${idx + 1}`}
                     >
                       <X size={13} />
                     </button>
                   </>
                 ) : (
-                  <span>Pose #{idx + 1}</span>
+                  <span>{String(idx + 1).padStart(2, '0')}</span>
                 )}
               </div>
             ))}
           </div>
         </section>
 
-        {/* Right: Organized Tabbed Customizer & Live Preview */}
+        {/* Right: Studio Strip Customizer & HD Export */}
         <aside className="card">
-          <div className="customizer-tabs" role="tablist" aria-label="Pilih kustomisasi strip">
+          <div className="customizer-tabs" role="tablist" aria-label="Studio strip customizer">
             {CUSTOMIZER_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -708,7 +733,7 @@ export default function App() {
                     maxLength={28}
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
-                    placeholder="Tulis caption lucu..."
+                    placeholder="Write strip caption..."
                   />
                   <button
                     type="button"
@@ -716,7 +741,7 @@ export default function App() {
                     onClick={() => setShowDate((d) => !d)}
                     style={{ whiteSpace: 'nowrap', padding: '10px 14px' }}
                   >
-                    Tanggal
+                    Date
                   </button>
                 </div>
 
@@ -740,7 +765,7 @@ export default function App() {
             {stripUrl ? (
               <img src={stripUrl} alt="Live Photo Strip Preview" className="strip-preview-img" />
             ) : (
-              <span>Memuat preview...</span>
+              <span>Rendering preview...</span>
             )}
           </div>
 
@@ -752,8 +777,8 @@ export default function App() {
                 style={{ width: '100%' }}
                 onClick={handleShareStrip}
               >
-                <Share2 size={18} />
-                <span>Simpan ke Galeri HP (Save Image) 📱</span>
+                <Share2 size={17} />
+                <span>Save to Photos / Share</span>
               </button>
             )}
 
@@ -764,18 +789,18 @@ export default function App() {
               disabled={photos.length === 0}
               onClick={handleDownload}
             >
-              <Download size={18} />
+              <Download size={17} />
               <span>
                 {photos.length === 0
-                  ? 'Ambil / Upload Foto Dulu Ya ✨'
-                  : 'Download Photo Strip HD (PNG)'}
+                  ? 'Capture or Upload Photos First'
+                  : 'Download HD Strip (PNG)'}
               </span>
             </button>
 
             {photos.length > 0 && (
               <p className="save-hint">
                 {saveTip ||
-                  'Tips iPhone: tap "Simpan ke Galeri HP" → pilih Save Image, atau tekan tahan gambar preview di atas ♡'}
+                  'Tip: On iPhone, tap "Save to Photos / Share" → Save Image, or press & hold the preview.'}
               </p>
             )}
           </div>

@@ -68,40 +68,30 @@ function drawSparkle(ctx, cx, cy, r) {
 function drawBackgroundPattern(ctx, theme, canvasW, canvasH) {
   if (theme.pattern === 'dots') {
     ctx.fillStyle = theme.dotColor;
-    for (let y = 24; y < canvasH; y += 44) {
-      for (let x = 24; x < canvasW; x += 44) {
+    for (let y = 26; y < canvasH; y += 46) {
+      for (let x = 26; x < canvasW; x += 46) {
         ctx.beginPath();
-        ctx.arc(x + ((y / 44) % 2) * 16, y, 4.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  } else if (theme.pattern === 'boba') {
-    ctx.fillStyle = theme.dotColor;
-    for (let y = 28; y < canvasH; y += 56) {
-      for (let x = 26; x < canvasW; x += 54) {
-        const offsetX = ((y / 56) % 2) * 20;
-        ctx.beginPath();
-        ctx.arc(x + offsetX, y, 7.5, 0, Math.PI * 2);
+        ctx.arc(x + ((y / 46) % 2) * 18, y, 3.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   } else if (theme.pattern === 'hearts') {
     ctx.fillStyle = theme.dotColor;
-    for (let y = 30; y < canvasH; y += 54) {
-      for (let x = 28; x < canvasW; x += 54) {
-        const offset = ((y / 54) % 2) * 22;
-        const tilt = ((x + y) % 2 === 0 ? 1 : -1) * 0.2;
-        drawTinyHeart(ctx, x + offset, y, 12, tilt);
+    for (let y = 32; y < canvasH; y += 58) {
+      for (let x = 30; x < canvasW; x += 58) {
+        const offset = ((y / 58) % 2) * 22;
+        const tilt = ((x + y) % 2 === 0 ? 1 : -1) * 0.18;
+        drawTinyHeart(ctx, x + offset, y, 10, tilt);
       }
     }
   } else if (theme.pattern === 'stars') {
     ctx.fillStyle = theme.dotColor;
-    for (let y = 26; y < canvasH; y += 52) {
-      for (let x = 26; x < canvasW; x += 52) {
-        const offset = ((y / 52) % 2) * 22;
-        drawSparkle(ctx, x + offset, y, 8.5);
+    for (let y = 28; y < canvasH; y += 56) {
+      for (let x = 28; x < canvasW; x += 56) {
+        const offset = ((y / 56) % 2) * 22;
+        drawSparkle(ctx, x + offset, y, 7.5);
         ctx.beginPath();
-        ctx.arc(x + offset + 18, y + 18, 2.2, 0, Math.PI * 2);
+        ctx.arc(x + offset + 18, y + 18, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -117,7 +107,7 @@ function drawBackgroundPattern(ctx, theme, canvasW, canvasH) {
     }
   } else if (theme.pattern === 'gingham') {
     ctx.fillStyle = theme.dotColor;
-    const step = 34;
+    const step = 36;
     for (let x = 0; x < canvasW; x += step * 2) {
       ctx.fillRect(x, 0, step, canvasH);
     }
@@ -126,48 +116,110 @@ function drawBackgroundPattern(ctx, theme, canvasW, canvasH) {
     }
   } else if (theme.pattern === 'stripes') {
     ctx.strokeStyle = theme.dotColor;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 8;
     for (let i = -canvasH; i < canvasW + canvasH; i += 38) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
       ctx.lineTo(i + canvasH, canvasH);
       ctx.stroke();
     }
-  } else if (theme.pattern === 'confetti') {
-    const colors = [
-      'rgba(244, 114, 182, 0.28)',
-      'rgba(96, 165, 250, 0.28)',
-      'rgba(251, 191, 36, 0.30)',
-      'rgba(52, 211, 153, 0.26)',
-      'rgba(192, 132, 252, 0.28)',
-    ];
-    let idx = 0;
-    for (let y = 26; y < canvasH; y += 52) {
-      for (let x = 24; x < canvasW; x += 50) {
-        ctx.save();
-        ctx.fillStyle = colors[idx % colors.length];
-        ctx.translate(x + ((y / 52) % 2) * 18, y);
-        ctx.rotate((idx * 0.7) % Math.PI);
-        drawRoundedRect(ctx, -6, -2.5, 12, 5, 2.5);
-        ctx.fill();
-        ctx.restore();
-        idx += 1;
-      }
+  } else if (theme.pattern === 'grid') {
+    ctx.strokeStyle = theme.dotColor;
+    ctx.lineWidth = 1;
+    const step = 32;
+    for (let x = step; x < canvasW; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvasH);
+      ctx.stroke();
+    }
+    for (let y = step; y < canvasH; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasW, y);
+      ctx.stroke();
+    }
+  } else if (theme.pattern === 'film') {
+    // Minimalist 35mm film sprocket notches along left & right borders
+    ctx.fillStyle = theme.dotColor;
+    for (let y = 34; y < canvasH - 34; y += 34) {
+      drawRoundedRect(ctx, 14, y, 12, 18, 3);
+      ctx.fill();
+      drawRoundedRect(ctx, canvasW - 26, y, 12, 18, 3);
+      ctx.fill();
     }
   }
 }
 
-function drawStickerEmoji(ctx, emoji, x, y, size = 34, angle = 0) {
+function drawPhotoGrading(ctx, filter, x, y, w, h) {
+  if (filter.tint && filter.tint !== 'transparent') {
+    ctx.save();
+    ctx.fillStyle = filter.tint;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  if (filter.bloom > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const bloomGrad = ctx.createRadialGradient(
+      x + w * 0.5,
+      y + h * 0.36,
+      w * 0.08,
+      x + w * 0.5,
+      y + h * 0.5,
+      w * 0.72
+    );
+    bloomGrad.addColorStop(0, `rgba(255, 250, 248, ${filter.bloom})`);
+    bloomGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = bloomGrad;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  if (filter.vignette > 0) {
+    ctx.save();
+    const vigGrad = ctx.createRadialGradient(
+      x + w * 0.5,
+      y + h * 0.5,
+      w * 0.28,
+      x + w * 0.5,
+      y + h * 0.5,
+      Math.max(w, h) * 0.72
+    );
+    vigGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vigGrad.addColorStop(1, `rgba(15, 10, 14, ${filter.vignette})`);
+    ctx.fillStyle = vigGrad;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+}
+
+function drawStickerAccent(ctx, label, x, y, isMono, theme, angle = 0) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
-  ctx.shadowBlur = 4;
-  ctx.shadowOffsetY = 2;
-  ctx.fillText(emoji, 0, 0);
+  if (isMono) {
+    ctx.font = '600 14px "DM Mono", monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    ctx.shadowBlur = 4;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, 0, 0);
+  } else {
+    const isGlyph = ['✦', '✧', '⋆', '⊹', '♡', '❥'].includes(label);
+    ctx.font = isGlyph
+      ? '600 22px "Playfair Display", "Plus Jakarta Sans", sans-serif'
+      : '26px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.fillStyle = isGlyph ? theme.accent : '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+    ctx.fillText(label, 0, 0);
+  }
   ctx.restore();
 }
 
@@ -190,9 +242,9 @@ export async function renderPhotoStrip({
   const count = layout.count;
   const rows = isGrid ? Math.ceil(count / 2) : count;
 
-  const pad = isPolaroid ? 48 : 40;
-  const gap = 24;
-  const footerH = isPolaroid ? 156 : 128;
+  const pad = theme.pattern === 'film' ? 46 : isPolaroid ? 48 : 38;
+  const gap = 20;
+  const footerH = isPolaroid ? 156 : 132;
 
   const photoW = isGrid ? 420 : isPolaroid ? 620 : 580;
   const photoH = isGrid ? 330 : isPolaroid ? 560 : 390;
@@ -200,7 +252,6 @@ export async function renderPhotoStrip({
   const canvasW = isGrid ? pad * 2 + photoW * 2 + gap : pad * 2 + photoW;
   const canvasH = pad * 2 + photoH * rows + gap * (rows - 1) + footerH;
 
-  // Render at 1.5x scale so exported PNG strips stay razor-sharp on retina screens
   const exportScale = 1.5;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(canvasW * exportScale);
@@ -210,7 +261,7 @@ export async function renderPhotoStrip({
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // Background fill (solid or soft gradient)
+  // Background fill (solid or gradient)
   if (theme.bg2) {
     const grad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
     grad.addColorStop(0, theme.bg);
@@ -221,32 +272,32 @@ export async function renderPhotoStrip({
   }
   ctx.fillRect(0, 0, canvasW, canvasH);
 
-  // Subtle cute decorative background pattern
   drawBackgroundPattern(ctx, theme, canvasW, canvasH);
 
-  // Outer cute border
-  ctx.save();
-  ctx.strokeStyle = theme.border;
-  ctx.lineWidth = theme.borderStyle === 'double' ? 6 : 8;
-  if (theme.borderStyle === 'dashed') {
-    ctx.setLineDash([16, 12]);
-  }
-  drawRoundedRect(ctx, 14, 14, canvasW - 28, canvasH - 28, 24);
-  ctx.stroke();
-
-  if (theme.borderStyle === 'double') {
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.65;
-    drawRoundedRect(ctx, 25, 25, canvasW - 50, canvasH - 50, 18);
+  // Sleek outer border (skip on 35mm film sprocket theme so holes stay clean)
+  if (theme.pattern !== 'film') {
+    ctx.save();
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = theme.borderStyle === 'double' ? 4 : 3;
+    if (theme.borderStyle === 'dashed') {
+      ctx.setLineDash([12, 9]);
+    }
+    drawRoundedRect(ctx, 14, 14, canvasW - 28, canvasH - 28, 18);
     ctx.stroke();
+
+    if (theme.borderStyle === 'double') {
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.6;
+      drawRoundedRect(ctx, 22, 22, canvasW - 44, canvasH - 44, 13);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 
   const loaded = await Promise.all(
     Array.from({ length: count }, (_, idx) => (photos[idx] ? loadImage(photos[idx]) : Promise.resolve(null)))
   );
 
-  // Draw each photo slot
   for (let i = 0; i < count; i++) {
     const col = isGrid ? i % 2 : 0;
     const row = isGrid ? Math.floor(i / 2) : i;
@@ -254,63 +305,74 @@ export async function renderPhotoStrip({
     const y = pad + row * (photoH + gap);
 
     ctx.save();
-    drawRoundedRect(ctx, x, y, photoW, photoH, 18);
+    drawRoundedRect(ctx, x, y, photoW, photoH, 12);
     ctx.clip();
 
     if (loaded[i]) {
       ctx.filter = filter.css;
       drawCoverImage(ctx, loaded[i], x, y, photoW, photoH);
       ctx.filter = 'none';
+      drawPhotoGrading(ctx, filter, x, y, photoW, photoH);
     } else {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
       ctx.fillRect(x, y, photoW, photoH);
     }
     ctx.restore();
 
-    // Inner photo border
-    ctx.strokeStyle = 'rgba(255,255,255,0.78)';
-    ctx.lineWidth = 3.5;
-    drawRoundedRect(ctx, x, y, photoW, photoH, 18);
+    // Subtle crisp inner hairline frame
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, x, y, photoW, photoH, 12);
     ctx.stroke();
 
-    // Cute stickers on corners of each frame with playful tilt
     if (stickerPack.emojis.length > 0) {
       const len = stickerPack.emojis.length;
       const e1 = stickerPack.emojis[i % len];
       const e2 = stickerPack.emojis[(i + 1) % len];
-      const e3 = stickerPack.emojis[(i + 2) % len];
-      drawStickerEmoji(ctx, e1, x + 26, y + 26, 34, -0.16);
-      drawStickerEmoji(ctx, e2, x + photoW - 24, y + photoH - 22, 34, 0.16);
-      if (isPolaroid || i % 2 === 1) {
-        drawStickerEmoji(ctx, e3, x + photoW - 26, y + 26, 28, 0.12);
-      }
+      drawStickerAccent(
+        ctx,
+        e1,
+        x + (stickerPack.isMono ? 34 : 24),
+        y + 24,
+        stickerPack.isMono,
+        theme,
+        stickerPack.isMono ? 0 : -0.12
+      );
+      drawStickerAccent(
+        ctx,
+        e2,
+        x + photoW - (stickerPack.isMono ? 34 : 24),
+        y + photoH - 22,
+        stickerPack.isMono,
+        theme,
+        stickerPack.isMono ? 0 : 0.12
+      );
     }
   }
 
-  // Footer caption & date
-  const footerCenterY = canvasH - footerH / 2 - 4;
+  // Editorial footer caption & date stamp
+  const footerCenterY = canvasH - footerH / 2 - 2;
   ctx.fillStyle = theme.text;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 32px "Fredoka", "Plus Jakarta Sans", "Segoe UI", sans-serif';
-  const titleText = caption.trim() || 'LarasSnap Photobooth';
+  ctx.font = '700 32px "Playfair Display", Georgia, serif';
+  const titleText = caption.trim() || 'LarasSnap Studio';
   ctx.fillText(titleText, canvasW / 2, showDate ? footerCenterY - 16 : footerCenterY);
 
   if (showDate) {
-    const today = new Date().toLocaleDateString('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-    ctx.font = '600 19px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = now.getFullYear();
+    ctx.font = '500 15px "DM Mono", monospace';
     ctx.fillStyle = theme.accent;
-    ctx.fillText(`♡  ${today}  ♡`, canvasW / 2, footerCenterY + 22);
+    ctx.fillText(`${yyyy} . ${mm} . ${dd}  •  LARASSNAP`, canvasW / 2, footerCenterY + 22);
   }
 
-  if (stickerPack.emojis.length > 0) {
+  if (stickerPack.emojis.length > 0 && !stickerPack.isMono) {
     const len = stickerPack.emojis.length;
-    drawStickerEmoji(ctx, stickerPack.emojis[0], pad + 26, footerCenterY, 32, -0.14);
-    drawStickerEmoji(ctx, stickerPack.emojis[1 % len], canvasW - pad - 26, footerCenterY, 32, 0.14);
+    drawStickerAccent(ctx, stickerPack.emojis[0], pad + 26, footerCenterY, false, theme, -0.1);
+    drawStickerAccent(ctx, stickerPack.emojis[1 % len], canvasW - pad - 26, footerCenterY, false, theme, 0.1);
   }
 
   return canvas.toDataURL('image/png');

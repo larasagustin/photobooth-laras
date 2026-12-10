@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Camera, Heart, MailOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, Camera, MailOpen, Sparkles } from 'lucide-react';
 
 export default function WelcomeEnvelope({ onOpen }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,26 +12,19 @@ export default function WelcomeEnvelope({ onOpen }) {
 
   return (
     <div className="welcome-screen">
-      <div className="welcome-sparkles" aria-hidden="true">
-        <span className="float-item f1">✨</span>
-        <span className="float-item f2">🎀</span>
-        <span className="float-item f3">🍓</span>
-        <span className="float-item f4">💌</span>
-        <span className="float-item f5">🧸</span>
-        <span className="float-item f6">🌸</span>
-      </div>
+      <div className="welcome-glow" aria-hidden="true" />
 
       <div className="welcome-content">
         <div className="welcome-tag">
-          <Sparkles size={14} />
-          <span>Special Studio Invitation</span>
+          <Sparkles size={13} />
+          <span>SELF-PORTRAIT 4-CUT STUDIO</span>
         </div>
 
         <h1 className="welcome-heading">
-          Hi! Welcome to <span>LarasSnap ♡</span>
+          Hi, Welcome to <em>LarasSnap</em>
         </h1>
         <p className="welcome-sub">
-          Cute Korean 4-Cut &amp; Retro Photo Strip Studio
+          Korean-style photo strips, film presets &amp; instant HD keepsakes.
         </p>
 
         <div
@@ -42,32 +35,34 @@ export default function WelcomeEnvelope({ onOpen }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleEnvelopeClick();
           }}
-          aria-label="Amplop pembuka LarasSnap Photobooth"
+          aria-label="Buka undangan studio LarasSnap"
         >
           <div className="envelope-back" />
 
           <div className="letter-card">
-            <div className="letter-ribbon">♡ SURAT UNDANGAN STUDIO ♡</div>
-            <h2 className="letter-title">Siap Foto Gemas Hari Ini? ✨</h2>
+            <div className="letter-ribbon">PRIVATE STUDIO PASS • 2026</div>
+            <h2 className="letter-title">
+              Your <em>4-Cut Session</em> Awaits
+            </h2>
             <p className="letter-desc">
-              Pilih layout 4-cut, frame lucu, stiker gemas &amp; simpan hasil HD langsung ke galeri!
+              Curated film filters, minimalist &amp; chic frames, and crisp print-ready PNG exports directly from your browser.
             </p>
             <div className="letter-badges">
-              <span>🎞️ 6 Layout</span>
-              <span>🎨 12 Frame</span>
-              <span>🧸 10 Stiker</span>
+              <span>8 Film Filters</span>
+              <span>12 Studio Frames</span>
+              <span>HD Export</span>
             </div>
           </div>
 
           <div className="envelope-pocket">
-            <span className="envelope-stamp">🍓</span>
-            <span className="envelope-to">To: You ♡</span>
+            <span className="envelope-stamp">SEOUL • 04</span>
+            <span className="envelope-to">For You ♡</span>
           </div>
 
           <div className="envelope-flap" />
 
           <div className="wax-seal" aria-hidden="true">
-            <Heart size={20} fill="#ffffff" />
+            <span className="wax-monogram">L</span>
           </div>
         </div>
 
@@ -77,8 +72,8 @@ export default function WelcomeEnvelope({ onOpen }) {
             className="btn btn-primary welcome-cta"
             onClick={() => setIsOpen(true)}
           >
-            <MailOpen size={19} />
-            <span>Buka Amplop Lucu 💌</span>
+            <MailOpen size={18} />
+            <span>Open Invitation</span>
           </button>
         ) : (
           <button
@@ -86,15 +81,16 @@ export default function WelcomeEnvelope({ onOpen }) {
             className="btn btn-primary welcome-cta"
             onClick={onOpen}
           >
-            <Camera size={19} />
-            <span>Masuk Studio &amp; Mulai Foto ✨</span>
+            <Camera size={18} />
+            <span>Enter Photo Studio</span>
+            <ArrowRight size={17} />
           </button>
         )}
 
         <p className="welcome-hint">
           {!isOpen
-            ? 'Ketuk amplop atau tombol di atas untuk membuka surat 💌'
-            : 'Ketuk tombol di atas untuk mengaktifkan kamera 📸'}
+            ? 'Tap the envelope to reveal your studio pass'
+            : 'Camera permission will be requested next'}
         </p>
       </div>
     </div>
