@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Camera, MailOpen, Sparkles } from 'lucide-react';
+import { Camera, Heart, MailOpen, Sparkles } from 'lucide-react';
 
 export default function WelcomeEnvelope({ onOpen }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,19 +12,26 @@ export default function WelcomeEnvelope({ onOpen }) {
 
   return (
     <div className="welcome-screen">
-      <div className="welcome-glow" aria-hidden="true" />
+      <div className="welcome-sparkles" aria-hidden="true">
+        <span className="float-item f1">✨</span>
+        <span className="float-item f2">🎀</span>
+        <span className="float-item f3">🍓</span>
+        <span className="float-item f4">🩷</span>
+        <span className="float-item f5">🧸</span>
+        <span className="float-item f6">🌸</span>
+      </div>
 
       <div className="welcome-content">
         <div className="welcome-tag">
           <Sparkles size={13} />
-          <span>SELF-PORTRAIT 4-CUT STUDIO</span>
+          <span>CUTE KOREAN PHOTOBOOTH</span>
         </div>
 
         <h1 className="welcome-heading">
-          Hi, Welcome to <em>LarasSnap</em>
+          Hi! Welcome to <span>LarasSnap ♡</span>
         </h1>
         <p className="welcome-sub">
-          Korean-style photo strips, film presets &amp; instant HD keepsakes.
+          Studio foto 4-cut paling gemas dengan filter cantik &amp; frame lucu!
         </p>
 
         <div
@@ -35,34 +42,32 @@ export default function WelcomeEnvelope({ onOpen }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleEnvelopeClick();
           }}
-          aria-label="Buka undangan studio LarasSnap"
+          aria-label="Buka amplop LarasSnap Photobooth"
         >
           <div className="envelope-back" />
 
           <div className="letter-card">
-            <div className="letter-ribbon">PRIVATE STUDIO PASS • 2026</div>
-            <h2 className="letter-title">
-              Your <em>4-Cut Session</em> Awaits
-            </h2>
+            <div className="letter-ribbon">♡ SPECIAL STUDIO INVITE ♡</div>
+            <h2 className="letter-title">Siap Foto Gemas Hari Ini? 🎀</h2>
             <p className="letter-desc">
-              Curated film filters, minimalist &amp; chic frames, and crisp print-ready PNG exports directly from your browser.
+              Ada 8 filter cantik bikin glowing, 12 frame lucu, stiker gemas &amp; bisa langsung simpan ke galeri!
             </p>
             <div className="letter-badges">
-              <span>8 Film Filters</span>
-              <span>12 Studio Frames</span>
-              <span>HD Export</span>
+              <span>🎞️ 6 Layout</span>
+              <span>🎨 12 Frame</span>
+              <span>✨ 8 Filter</span>
             </div>
           </div>
 
           <div className="envelope-pocket">
-            <span className="envelope-stamp">SEOUL • 04</span>
+            <span className="envelope-stamp">🍓</span>
             <span className="envelope-to">For You ♡</span>
           </div>
 
           <div className="envelope-flap" />
 
           <div className="wax-seal" aria-hidden="true">
-            <span className="wax-monogram">L</span>
+            <Heart size={20} fill="#ffffff" />
           </div>
         </div>
 
@@ -73,7 +78,7 @@ export default function WelcomeEnvelope({ onOpen }) {
             onClick={() => setIsOpen(true)}
           >
             <MailOpen size={18} />
-            <span>Open Invitation</span>
+            <span>Buka Amplop Lucu 💌</span>
           </button>
         ) : (
           <button
@@ -82,15 +87,14 @@ export default function WelcomeEnvelope({ onOpen }) {
             onClick={onOpen}
           >
             <Camera size={18} />
-            <span>Enter Photo Studio</span>
-            <ArrowRight size={17} />
+            <span>Masuk Studio &amp; Mulai Foto ✨</span>
           </button>
         )}
 
         <p className="welcome-hint">
           {!isOpen
-            ? 'Tap the envelope to reveal your studio pass'
-            : 'Camera permission will be requested next'}
+            ? 'Ketuk amplop atau tombol di atas untuk buka surat 💌'
+            : 'Klik tombol di atas untuk menyalakan kamera 📸'}
         </p>
       </div>
     </div>
