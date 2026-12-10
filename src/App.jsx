@@ -33,6 +33,47 @@ const CUSTOMIZER_TABS = [
   { id: 'text', label: '💬 Teks' },
 ];
 
+function dataUrlToBlob(dataUrl) {
+  const [header, base64] = dataUrl.split(',');
+  const mime = header.match(/:(.*?);/)?.[1] || 'image/png';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+function readAndOptimizeImage(file, maxDim = 1600) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve(null);
+    reader.onload = () => {
+      const src = reader.result;
+      const img = new Image();
+      img.onerror = () => resolve(src);
+      img.onload = () => {
+        const largest = Math.max(img.width, img.height);
+        if (largest <= maxDim) {
+          resolve(src);
+          return;
+        }
+        const scale = maxDim / largest;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.92));
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function App() {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -61,6 +102,7 @@ export default function App() {
   const [flash, setFlash] = useState(false);
   const [stripUrl, setStripUrl] = useState('');
   const [canShareFile, setCanShareFile] = useState(false);
+  const [saveTip, setSaveTip] = useState('');
 
   const activeLayout = LAYOUTS.find((l) => l.id === layoutId) || LAYOUTS[0];
   const activeFilter = FILTERS.find((f) => f.id === filterId) || FILTERS[0];
@@ -281,18 +323,12 @@ export default function App() {
   const handleUploadFiles = (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    Promise.all(
-      files.slice(0, maxSlots).map(
-        (file) =>
-          new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((imgs) => {
-      setPhotos((prev) => [...prev, ...imgs].slice(0, maxSlots));
-    });
+    Promise.all(files.slice(0, maxSlots).map((file) => readAndOptimizeImage(file))).then(
+      (imgs) => {
+        const valid = imgs.filter(Boolean);
+        setPhotos((prev) => [...prev, ...valid].slice(0, maxSlots));
+      }
+    );
     e.target.value = '';
   };
 
@@ -302,25 +338,43 @@ export default function App() {
 
   const handleDownload = () => {
     if (!stripUrl) return;
-    const a = document.createElement('a');
-    a.href = stripUrl;
-    a.download = `LarasSnap_${layoutId}_${Date.now()}.png`;
-    a.click();
+    try {
+      const blob = dataUrlToBlob(stripUrl);
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `LarasSnap_${layoutId}_${Date.now()}.png`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+      setSaveTip(
+        'Strip diunduh! Di iPhone cek app Files (Unduhan), atau gunakan "Simpan ke Galeri" / tekan tahan gambar di atas.'
+      );
+    } catch {
+      window.open(stripUrl, '_blank');
+    }
   };
 
   const handleShareStrip = async () => {
-    if (!stripUrl || !navigator.share) return;
+    if (!stripUrl) return;
+    if (!navigator.share) {
+      handleDownload();
+      return;
+    }
     try {
-      const res = await fetch(stripUrl);
-      const blob = await res.blob();
+      const blob = dataUrlToBlob(stripUrl);
       const file = new File([blob], `LarasSnap_${layoutId}.png`, { type: 'image/png' });
       await navigator.share({
         files: [file],
         title: 'LarasSnap Photobooth ✨',
-        text: 'Hasil foto strip lucuku dari LarasSnap ♡',
       });
-    } catch {
-      // User cancelled share sheet
+      setSaveTip('Strip siap disimpan! Pilih "Save Image" / "Simpan Gambar" untuk masuk ke Galeri ♡');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        handleDownload();
+      }
     }
   };
 
@@ -691,9 +745,21 @@ export default function App() {
           </div>
 
           <div className="download-actions">
+            {canShareFile && photos.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ width: '100%' }}
+                onClick={handleShareStrip}
+              >
+                <Share2 size={18} />
+                <span>Simpan ke Galeri HP (Save Image) 📱</span>
+              </button>
+            )}
+
             <button
               type="button"
-              className="btn btn-primary"
+              className={`btn ${canShareFile && photos.length > 0 ? 'btn-secondary' : 'btn-primary'}`}
               style={{ width: '100%' }}
               disabled={photos.length === 0}
               onClick={handleDownload}
@@ -706,16 +772,11 @@ export default function App() {
               </span>
             </button>
 
-            {canShareFile && photos.length > 0 && (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                style={{ width: '100%' }}
-                onClick={handleShareStrip}
-              >
-                <Share2 size={17} />
-                <span>Simpan ke Galeri / Share 📱</span>
-              </button>
+            {photos.length > 0 && (
+              <p className="save-hint">
+                {saveTip ||
+                  'Tips iPhone: tap "Simpan ke Galeri HP" → pilih Save Image, atau tekan tahan gambar preview di atas ♡'}
+              </p>
             )}
           </div>
         </aside>
